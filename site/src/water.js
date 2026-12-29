@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { rng } from './abalone.js';
 const V3 = THREE.Vector3;
 export const TILE = 6;
-export const U = { uTime: { value: 0 }, uWave: { value: null }, uCaus: { value: null }, uNoise: { value: null },
+export const U = { uTime: { value: 0 }, uBod: { value: [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0)] }, uWave: { value: null }, uCaus: { value: null }, uNoise: { value: null },
   uSunA: { value: new V3(0.30, 0.80, -0.52).normalize() }, uSunW: { value: new V3() }, uSunC: { value: new THREE.Color(1, .95, .85) },
   uAbs: { value: new V3(.135, .040, .046) }, uSca: { value: .062 }, uWat: { value: new THREE.Color(.10, .25, .26) },
   uSkyA: { value: new THREE.Color() }, uSkyB: { value: new THREE.Color() }, uCloud: { value: new THREE.Vector3(0, .5, 0) },
@@ -90,22 +90,26 @@ export function noiseTexture(){ const n = 256, d = new Uint8Array(n * n * 4); fo
     for (let o = 0, s = 4, a = 1; o < 6; o++, s *= 2, a *= .55){ const g = new Float32Array(s * s).map(() => R()); tot += a; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++){ const u = x / n * s, v = y / n * s, i = u | 0, j = v | 0; let p = u - i, q = v - j; p = p * p * (3 - 2 * p); q = q * q * (3 - 2 * q); const i1 = (i + 1) % s, j1 = (j + 1) % s; f[y * n + x] += a * ((g[j * s + i] * (1 - p) + g[j * s + i1] * p) * (1 - q) + (g[j1 * s + i] * (1 - p) + g[j1 * s + i1] * p) * q); } }
     for (let i = 0; i < n * n; i++) d[i * 4 + c] = Math.max(0, Math.min(255, ((f[i] / tot - .5) * 1.7 + .5) * 255)); }
   const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; U.uNoise.value = t; return t; }
+const SWD = SW.map(([a, b, h, w]) => `sg+=vec2(${a.toFixed(3)},${b.toFixed(3)})*${h}*cos(p.x*${a.toFixed(3)}+p.y*${b.toFixed(3)}+uTime*${(w * .8).toFixed(4)});`).join('');
 const SWG = SW.map(([a, b, h, w]) => `y+=${h}*sin(p.x*${a.toFixed(3)}+p.y*${b.toFixed(3)}+uTime*${(w * .8).toFixed(4)});`).join('');
 // 수면: 아래에서는 굴절과 전반사(은빛), 위에서는 하늘 반사
 export function makeSurface(){ const seg = 128, ring = 90, pos = [0, 0, 0], idx = []; for (let r = 1; r <= ring; r++){ const R = .12 * r + Math.pow(r / ring, 5) * 420; for (let s = 0; s < seg; s++){ const a = s / seg * 6.28318; pos.push(Math.cos(a) * R, 0, Math.sin(a) * R); } }
   for (let s = 0; s < seg; s++){ idx.push(0, 1 + (s + 1) % seg, 1 + s); for (let r = 0; r < ring - 1; r++){ const a = 1 + r * seg + s, b = 1 + r * seg + (s + 1) % seg; idx.push(a, b, a + seg, b, b + seg, a + seg); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, uniforms: U, vertexShader: `uniform float uTime,uSwell; varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vec2 p=w.xz; float y=0.; ${SWG} float far=smoothstep(60.,20.,length(position.xz)); w.y=y*uSwell*far; vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `varying vec3 vP; uniform sampler2D uWave;\n${waterGLSL()}
+    fragmentShader: `uniform float uSwell; uniform vec3 uBod[2]; varying vec3 vP; uniform sampler2D uWave;\n${waterGLSL()}
     void main(){ vec3 V=vP-cameraPosition; float L=length(V); vec3 d=V/L; vec2 p=vP.xz; 
       vec2 g=texture2D(uWave,p/${TILE}.).xy*.62+texture2D(uWave,vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8)/17.3).xy*vec2(.5)+texture2D(uWave,p.yx/2.13+.4).xy*.30*smoothstep(12.,2.,L);
+      if(uUnder<.5){ vec2 sg=vec2(0.); ${SWD} g+=sg*uSwell*smoothstep(60.,20.,L); } // 너울의 기울기까지 넣어야 물마루 끝이 하늘빛으로 이어진다(판 모서리처럼 끊기던 것)
       vec3 n=normalize(vec3(-g.x,1.,-g.y)); vec3 col; float al=1.;
       if(uUnder>.5){ vec3 nn=-n; vec3 r=refract(d,nn,1.333); float ci=max(dot(d,n),0.); vec3 rl=reflect(d,nn); if(rl.y>0.) rl.y=-rl.y;
         vec3 R=uwScat(rl,0.)*mix(.55,1.35,smoothstep(-.9,.0,rl.y)); float F=1.; vec3 S=vec3(0.);
         if(dot(r,r)>.01){ float ct=dot(r,n); float a=(1.333*ci-ct)/(1.333*ci+ct), b=(ci-1.333*ct)/(ci+1.333*ct); F=clamp(.5*(a*a+b*b),0.,1.); r=normalize(r); r.y=abs(r.y); float s=max(dot(r,uSunA),0.); S=uwSky(r); S=S*(.35+.75*dot(S,vec3(.33)))+uSunC*(22.*smoothstep(.9980,.9997,s)+2.2*pow(s,220.)); }
         col=mix(S,R,F); }
       else { float nv=min(1.,max(dot(-d,n),.02)+.085+.05*smoothstep(5.,60.,L)); float F=.02+.98*pow(1.-nv,5.); vec3 r=reflect(d,n); r.y=abs(r.y); float s=max(dot(r,uSunA),0.); vec3 sk=uwSky(r)+uSunC*(18.*pow(s,900.)+1.1*pow(s,60.));
-        vec3 bd=uWat*(.42+.7*max(0.,g.x*uSunA.x+g.y*uSunA.z+.25)); col=mix(bd,sk,F); float fo=smoothstep(.80,1.0,texture2D(uNoise,p*.6+uTime*.01).r+.45*length(g)); col=mix(col,uSkyB*.8,fo*.03); al=mix(.80,1.,smoothstep(.02,.5,F)+smoothstep(4.,14.,L)); al=min(al,1.); }
+        vec3 bd=uWat*(.42+.7*max(0.,g.x*uSunA.x+g.y*uSunA.z+.25)); col=mix(bd,sk,F); float fo=smoothstep(.80,1.0,texture2D(uNoise,p*.6+uTime*.01).r+.45*length(g)); col=mix(col,uSkyB*.8,fo*.03); al=mix(.80,1.,smoothstep(.02,.5,F)+smoothstep(4.,14.,L)); al=min(al,1.);
+        // 몸이 물에 닿는 자리: 잔물결이 퍼지고 물이 맑아져 물속 몸으로 이어진다
+        for(int i=0;i<2;i++){ float bd2=length(p-uBod[i].xy), bk=uBod[i].z*smoothstep(.75,.18,bd2); al=mix(al,al*.42,bk); col+=uSkyB*.10*uBod[i].z*smoothstep(.5,1.,sin(bd2*34.-uTime*3.2))*smoothstep(.62,.22,bd2)*smoothstep(.10,.2,bd2); } }
       gl_FragColor=vec4(uwWater(col,vP),al);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
