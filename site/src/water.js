@@ -66,6 +66,7 @@ const ROCK = `float rkH,rkS; vec3 rkN; { vec3 n=normalize(vUwN), w=pow(abs(n),ve
  float mo=up*smoothstep(.44,.62,N.g*.6+M.r*.4)*(1.-.4*deep)*wet; c=mix(c,vec3(.115,.105,.040)*(.35+2.6*rkH*rkH*.5),mo*.72*(1.-uBare*.7));
  float re=smoothstep(.56,.66,N.b*.5+M.g*.5)*wet; c=mix(c,vec3(.23,.075,.075)*(.3+1.1*rkH),re*.55*(1.-uBare*.5));
  float pk=smoothstep(.55-.13*uBare,.63-.10*uBare,M.b*.62+N.r*.38)*wet; c=mix(c,mix(vec3(.42,.25,.25),vec3(.55,.50,.47),uBare*.6)*(.35+1.0*rkH),pk*(.42+.4*uBare));
+ { float wb=smoothstep(.92-.80*uBare,1.12-.72*uBare,.55*M.g+.45*N.a+.22*(rkH-.2)+.18*n.y+.12); c=mix(c,mix(vec3(.46,.33,.33),vec3(.66,.64,.60),smoothstep(.35,.62,N.g))*(.30+1.05*rkH),wb*smoothstep(.12,.7,uBare)*.86*wet); }
  rkS=smoothstep(.15,.7,vSand+.5*(rkH-.2)+.3*(M.a-.5))*uSand*wet; vec3 sd=vec3(.40,.37,.31)*(.72+.45*M.r)*(.9+.12*sin(p.x*9.+p.z*17.+N.r*26.)); c=mix(c,sd,rkS); rkH=mix(rkH,.2*sin(p.x*9.+p.z*17.+N.r*26.),rkS);
  float nr=distance(p,uNest.xyz)/uNest.w, ne=1.-smoothstep(.42,1.,nr+.35*(M.r-.5)); c=mix(c,vec3(.020,.024,.024)*(.55+.75*rkH),ne*.93); rkN*=1.-.55*ne; diffuseColor.rgb=c; }`;
 // ---------- 파도 높이와 일렁임 질감 ----------

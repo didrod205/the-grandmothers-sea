@@ -2,7 +2,7 @@
 
 **Dive:** https://didrod205.github.io/the-grandmothers-sea/
 
-A short WebXR world for desktop, phone and headset browsers. You are a haenyeo, a woman diver of Jeju, Korea, on five dives, one breath each. On the first you are fifteen and are told to leave the shallows to the grandmothers. On the last you are seventy-nine, and the shallows are the only water you can still reach. The sea remembers what you took. At the end a fifteen year old girl dives, and she repeats the path you swam on your own first dive.
+A short WebXR world for desktop, phone and headset browsers. You are a haenyeo, a woman diver of Jeju, Korea, on five dives, one breath each. On the first you are fifteen and are told to leave the shallows to the grandmothers. On the last you are seventy-nine, and the shallows are the only water you can still reach. The sea remembers what you took. In 1986 the woman who told you to leave the notched abalone is seventy-nine and works that same rock. In 2026 you are seventy-nine, and one function in `site/src/main.js` (`touchPose`) moves both her hand and yours. At the end a fifteen year old girl dives, and she repeats the path you swam on your own first dive. The last lines depend on whether you saw the notched abalone (a gaze of 0.8 seconds) and whether you took it.
 
 There is no score, no timer and no fail screen. It takes about five minutes.
 
