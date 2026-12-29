@@ -7,7 +7,7 @@ import { rng } from './abalone.js';
 export const GENES = ['kind', 'ruffle', 'rfreq', 'aspect', 'skew', 'dome', 'lump', 'growth', 'gfreq', 'rays', 'shade'];
 export const GENS = [0, 2, 2, 3, 4], ROOM = 12;
 export const KINDS = [
-  { name: 'amber', c: [1.62, 1.02, .52] }, { name: 'green', c: [.80, .90, .64] }, { name: 'red', c: [1.34, .62, .48] }, { name: 'pale', c: [2.45, 2.3, 2.0] }, { name: 'blue', c: [.64, .80, 1.00] }];
+  { name: 'amber', c: [1.00, .80, .50] }, { name: 'green', c: [.80, .90, .64] }, { name: 'red', c: [1.34, .62, .48] }, { name: 'pale', c: [2.45, 2.3, 2.0] }, { name: 'blue', c: [.64, .80, 1.00] }];
 const MUM = new Set(['kind', 'ruffle', 'rfreq']);
 const LIM = { ruffle: [.006, .10], rfreq: [5, 16], aspect: [.72, 1.28], skew: [-.14, .14], dome: [.66, 1.5], lump: [.006, .036], growth: [.003, .018], gfreq: [20, 48], rays: [0, 1], shade: [.75, 1.3] };
 //            색, 물결, 물결 수, 폭 비, 비틀림, 등 높이, 울퉁, 나이테 골, 나이테 수, 빗살, 밝기
