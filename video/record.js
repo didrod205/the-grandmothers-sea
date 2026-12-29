@@ -1,0 +1,18 @@
+// 녹화: 개발 서버 탭(1920x1080)에서 게임 시계를 1/60초씩 돌려 화면과 소리를 같이 뽑는다. 받는 쪽은 recv.mjs(8955), 자르기와 글은 edit.py
+(() => { const T = __test, G = T.G, FPS = 60, put = (n, b) => fetch('http://127.0.0.1:8955/' + n, { method: 'POST', body: b });
+const rST = window.setTimeout.bind(window); let q = []; window.useClock = on => { window.setTimeout = on ? (f, ms) => { q.push([G.t + ms / 1000, f]); return 0; } : rST; };
+const flush = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); await new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = f; c.port2.postMessage(0); }); };
+window.hq = () => { T.r.setPixelRatio(1.5); };
+const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; const x = cv.getContext('2d'); x.imageSmoothingQuality = 'high'; const lc = document.querySelector('#lens canvas'), tag = document.querySelector('#tag');
+const grab = (w = 1920, h = 1080, ql = .94) => { x.drawImage(T.r.domElement, 0, 0, 1920, 1080); return new Promise(r => cv.toBlob(r, 'image/jpeg', ql)); };
+// shot(이름, 초, {pre(t, i), post(t, i)}, {lens, breath0})
+window.shot = async (name, sec, h = {}, o = {}) => { const n = Math.round(sec * FPS), meta = []; useClock(true); T.snd.ok = false; const oc = new OfflineAudioContext(2, Math.ceil(sec * 48000) + 4800, 48000); T.snd.start(oc); T.snd.under(G.under); if (o.pad) T.snd.pad.gain.value = o.pad; let pend = [], err = null; hq();
+  const one = async i => { const t = i / FPS; h.pre && h.pre(t, i); T.tick(1 / FPS); for (const e of q.filter(e => e[0] <= G.t)){ q.splice(q.indexOf(e), 1); e[1](); } h.post && h.post(t, i); T.draw(); const b = grab(); const m = { tx: parseFloat(tag.style.left), ty: parseFloat(tag.style.top), on: tag.classList.contains('on') ? 1 : 0, ln: document.querySelector('#lens').classList.contains('on') ? 1 : 0, ls: document.querySelector('#lens').style.transform, say: T.state().say, mode: G.mode }; meta.push(m); pend.push(b.then(b => put(`frames/${name}/${String(i).padStart(5, '0')}.jpg`, b))); if (o.lens) pend.push(new Promise(r => lc.toBlob(r, 'image/jpeg', .94)).then(b => put(`frames/${name}/l${String(i).padStart(5, '0')}.jpg`, b))); if (pend.length > 10){ await Promise.all(pend); pend = []; } await flush(); window.PROG = name + ' ' + i + '/' + n; };
+  for (let i = 1; i < n; i++) oc.suspend(i / FPS).then(async () => { try { if (!err) await one(i); } catch (e){ err = e; } oc.resume(); });
+  await one(0); const buf = await oc.startRendering(); if (err) throw err; const L = buf.getChannelData(0), R = buf.getChannelData(1), f = new Float32Array(L.length * 2); for (let i = 0; i < L.length; i++){ f[2 * i] = L[i]; f[2 * i + 1] = R[i]; } await Promise.all(pend); await put(`frames/${name}/a.f32`, new Blob([f])); await put(`frames/${name}/meta.json`, new Blob([JSON.stringify(meta)])); T.snd.ok = false; return n; };
+window.pre = async (sec, stop, dt = 1 / 30) => { useClock(false); T.snd.ok = false; T.r.setPixelRatio(.5); await T.run(sec, dt, stop); hq(); T.draw(); return T.state(); };
+window.job = f => { window.JOB = 'run'; window.PROG = ''; f().then(r => JOB = 'done ' + JSON.stringify(r ?? ''), e => JOB = 'err ' + e.stack); };
+// 화면을 저절로 돌리지 않고 정한 자리로 카메라를 둔다
+window.camTo = (e, look) => { G.eye.set(...e); const d = [look[0] - e[0], look[1] - e[1], look[2] - e[2]]; G.yaw = Math.atan2(-d[0], -d[2]); G.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])); };
+window.sm = (t, a, b) => { const u = Math.max(0, Math.min(1, (t - a) / (b - a))); return u * u * (3 - 2 * u); }; window.mix = (a, b, k) => a + (b - a) * k;
+document.head.insertAdjacentHTML('beforeend', '<style>#title,#hint,#say,#year,#end{display:none!important}</style>'); })();

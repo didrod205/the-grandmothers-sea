@@ -1,0 +1,3 @@
+// receives frames and files from the browser: POST /<relative path> writes into video/
+import http from 'http';import fs from 'fs';import path from 'path';const R=new URL('./',import.meta.url).pathname;
+http.createServer((q,s)=>{s.setHeader('access-control-allow-origin','*');s.setHeader('access-control-allow-headers','*');if(q.method!=='POST'){s.end('ok');return;}const p=path.join(R,decodeURIComponent(q.url));if(!p.startsWith(R)){s.end('no');return;}fs.mkdirSync(path.dirname(p),{recursive:true});const w=fs.createWriteStream(p);q.pipe(w);w.on('finish',()=>s.end('saved'));}).listen(8955,'127.0.0.1');
