@@ -1,0 +1,2 @@
+cd "$(dirname "$0")/.."; .venv_bpy/bin/python tools/build_girl.py > /tmp/girl.log 2>&1; grep "원래 폭\|Error\|OUT" /tmp/girl.log
+preview/node_modules/.bin/gltf-transform optimize assets/build/girl.glb assets/girl.glb --compress meshopt --texture-compress webp --texture-size 1024 --simplify false --join false --flatten false --palette false --instance false --prune true 2>&1 | tail -1; cp assets/girl.glb site/public/a/

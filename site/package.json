@@ -1,0 +1,1 @@
+{"name":"grandmothers-sea","private":true,"version":"1.0.0","type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"three":"0.180.0","@fontsource/gowun-batang":"^5"},"devDependencies":{"vite":"^8","iwer":"^2.1","playwright-core":"^1"}}
