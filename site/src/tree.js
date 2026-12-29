@@ -1,7 +1,7 @@
 // "What you left": 맨 위는 AI 가 만든 껍데기 하나, 아래로 다섯 해의 무리. 가져간 것은 빈 윤곽, 선은 유전자가 내려온 길(lineage.js 의 실제 기록)
 import * as THREE from 'three';
 import { shares, GENES, KINDS, kindsIn } from './lineage.js';
-const V3 = THREE.Vector3, YEARS = [1962, 1974, 1986, 2004, 2026], WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five'];
+const V3 = THREE.Vector3, YEARS = [1962, 1974, 1986, 2004, 2026], WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 const dark = new THREE.MeshBasicMaterial({ color: 0x0b1f20, toneMapped: false }), rim = new THREE.MeshBasicMaterial({ color: 0x7f9a98, side: THREE.BackSide, toneMapped: false });
 export class Tree {
   constructor(W, rows, po){ this.g = new THREE.Group(); this.rows = rows; this.N = []; this.po = po; this.t = 0; const C = this.cell = po ? .092 : .090, per = po ? 6 : 12, dx = po ? .118 : .101, x0 = po ? -.255 : -.655;
